@@ -1,7 +1,9 @@
 
+using EmailWebApi.Models;
 using EmailWebApi.Services;
 using EmailWebApi.Services.Interfaces;
 using Scalar.AspNetCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmailWebApi
 {
@@ -12,6 +14,10 @@ namespace EmailWebApi
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddScoped<ISend,Send>();
+
+            builder.Services.AddDbContext<SendmailContext>(options =>
+                options.UseMySQL(builder.Configuration.GetConnectionString("Mysql")!)
+            );
 
             // Add services to the container.
 

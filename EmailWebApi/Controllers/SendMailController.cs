@@ -1,4 +1,5 @@
-﻿using EmailWebApi.Models.DTOs;
+﻿using EmailWebApi.Models;
+using EmailWebApi.Models.DTOs;
 using EmailWebApi.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,16 +12,33 @@ namespace EmailWebApi.Controllers
     {
         private readonly ISend send;
 
-        public SendMailController(ISend send)
+        private readonly SendmailContext _context;
+
+        public SendMailController(ISend send, SendmailContext context)
         {
             this.send = send;
+            _context = context;
         }
 
         [HttpPost]
-        public IActionResult SendMail(SendMailDTO sendMailDTO)
+        public async Task<IActionResult> SendMail(SendMailDTO sendMailDTO)
         {
             send.SendMail(sendMailDTO);
-            return Ok();
+
+            var email = new Email
+            {
+                Id = Guid.NewGuid(),
+                To = sendMailDTO.To,
+                Subject = sendMailDTO.Subject,
+                Body = sendMailDTO.Body,
+                RegTime = DateTime.Now
+            };
+
+            _context.Emails.Add(email);
+
+            await _context.SaveChangesAsync();
+
+            return Ok("Email sikeresen elküldve és elmentve!");
         }
     }
 }
