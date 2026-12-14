@@ -1,4 +1,6 @@
 
+using EmailWebApi.Services;
+using EmailWebApi.Services.Interfaces;
 using Scalar.AspNetCore;
 
 namespace EmailWebApi
@@ -8,6 +10,8 @@ namespace EmailWebApi
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            builder.Services.AddScoped<ISend,Send>();
 
             // Add services to the container.
 
